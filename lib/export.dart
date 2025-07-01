@@ -1,3 +1,3 @@
 /// More dartdocs go here.
 library;
-export 'src/structio_base.dart';
+export 'src/index.dart' show printHierarchy;
