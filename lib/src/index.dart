@@ -1,44 +1,76 @@
 import 'dart:io';
 
-void /* main */printHierarchy(List<String> args) async {
+Future<void> printHierarchy(List<String> args) async {
+  final pathSegments = Directory(
+    '.',
+  ).absolute.path.split(Platform.pathSeparator).reversed.toList();
+  final rootName = pathSegments[1];
+  print('$rootName${Platform.pathSeparator}');
 
-    List<String> argv = Directory('.')
-        .absolute
-        .path
-        .split(Platform.pathSeparator)
-        .reversed
-        .toList();
-    print("${argv[1]}${Platform.pathSeparator}");
-    
-    // Check if the stream is empty
-    Directory Dirent = Directory('.');
-    List<FileSystemEntity> dirent = await Dirent.list(recursive: true).toList();
-    if (dirent.isNotEmpty) {
+  final ignoredDirectories = await _loadIgnoredDirectories();
+  await _printDirectory(Directory('.'), '', rootName, ignoredDirectories);
+}
 
-        await for ( var Dir in Dirent.list(recursive: true) ) {
+Future<void> _printDirectory(
+  Directory directory,
+  String parentRelativePath,
+  String rootName,
+  Set<String> ignoredDirectories,
+) async {
+  await for (final entity in directory.list()) {
+    final name = entity.path.split(Platform.pathSeparator).last;
+    final relativePath = parentRelativePath.isEmpty
+        ? name
+        : '$parentRelativePath/$name';
 
-          if ( await FileSystemEntity.isDirectory(Dir.path) ) {
-            /* print(await FileStat.statSync(Dir.path).type.toString() == 'directory'); */// # true
-            print(getDirLength(argv[1]) + Dir.path/* .replaceFirst(RegExp(r'.'), "DIR:") */);
-            /* print(Dir.path.split(Platform.pathSeparator)); */
-          }
-          else if (await FileSystemEntity.isFile(Dir.path)) {
-            final dirname = Dir.path.split(Platform.pathSeparator).sublist(0, Dir.path.split(Platform.pathSeparator).length-1);
-            // print(dirname.join(Platform.pathSeparator)/* .length */);
-            final filename = Dir.path.split(Platform.pathSeparator).last;
-            print("${getDirLength(argv[1] + dirname.join(Platform.pathSeparator))}${Platform.pathSeparator}${filename}");
-          } 
-          else {
-              /* Handle default case... */
-              return;
-          }
-
-        }
-
+    if (await FileSystemEntity.isDirectory(entity.path)) {
+      if (_isIgnoredDirectory(name, relativePath, ignoredDirectories)) {
+        continue;
+      }
+      print('${getDirLength(rootName)}${entity.path}');
+      await _printDirectory(
+        Directory(entity.path),
+        relativePath,
+        rootName,
+        ignoredDirectories,
+      );
+    } else if (await FileSystemEntity.isFile(entity.path)) {
+      final pathParts = entity.path.split(Platform.pathSeparator);
+      final dirname = pathParts.sublist(0, pathParts.length - 1);
+      print(
+        '${getDirLength(rootName + dirname.join(Platform.pathSeparator))}'
+        '${Platform.pathSeparator}$name',
+      );
+    } else {
+      return;
     }
-
+  }
 }
 
 String getDirLength(String input) {
   return '\u00A0' * input.length;
+}
+
+Future<Set<String>> _loadIgnoredDirectories() async {
+  final ignoreFile = File('.structiognore');
+  if (!await ignoreFile.exists()) {
+    return <String>{};
+  }
+
+  final lines = await ignoreFile.readAsLines();
+  return lines
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty && !line.startsWith('#'))
+      .map((line) => line.replaceAll(r'\', '/'))
+      .toSet();
+}
+
+bool _isIgnoredDirectory(
+  String name,
+  String relativePath,
+  Set<String> ignoredDirectories,
+) {
+  return name == '.git' ||
+      ignoredDirectories.contains(name) ||
+      ignoredDirectories.contains(relativePath);
 }

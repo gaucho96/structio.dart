@@ -18,9 +18,11 @@ dart bin/main.dart > dump.txt`;
 
 ---
 
-### Current limitations
+### Ignoring directories
 
-- It has no way to ignore directories, such as internal `.git`, this may be challanged in the future, tho...
+- Directories named `.git` are always omitted from the hierarchy.
+- To ignore additional directories, add a `.structiognore` file to the project root. Put one directory name or exact project-relative directory path on each line. Directory names match at any depth; paths match exactly.
+- Blank lines and lines beginning with `#` are ignored. Wildcards and negation are not supported.
 
 ---
 
