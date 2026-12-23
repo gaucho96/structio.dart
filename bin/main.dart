@@ -1,5 +1,5 @@
 import 'package:structio/export.dart';
 
-void main(List<String> argv) {
-  printHierarchy(argv);
+Future<void> main(List<String> argv) async {
+  await printHierarchy(argv);
 }
