@@ -2,6 +2,9 @@ name: structio
 description: util that prints your project hierarchy.
 version: 2.0.0
 
+executables:
+  structio: main
+
 environment:
   sdk: ^3.8.0
 

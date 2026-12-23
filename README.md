@@ -1,29 +1,66 @@
-# Project name: structio.dart
+# structio.dart
 
-_The motivation was to learn Dart by doing a project that would be at least somehow useful to the society of Web developers and beyond..._
+### Utility activation on a local machine
 
----
+#### Windows OS
 
-### How to use
+> **NOTE:** make sure you have set up the PATH on your machine (refer to [dart.dev/docs](https://dart.dev/tools/dart-install#add-installed-tools-to-your-path) for instructions)!
 
-> **Prerequisites**: your current active terminal (I use Git Bash for Windows toolchain) shows `structio.dart` as the currrent working directory, then simply run the following command on the terminal, as follows: 
+Once PATH is set up, run the following commands on your active Powershell session:
 
-```bash
+```dart
+dart install "structio@{path: '$((Get-Location).Path -replace '\\', '/')'}"
+```
+Now, running `structio` should be sufficient, however if you found yourself difficult copy-pasting the print from standard output, you can always redirect with `cmd` command from the very same Powershell session, for an example:
 
-dart bin/main.dart > dump.txt`;
-
-# the "> dump.txt" part coming after dart command itself is solely optional: it simply redirects stream to file (note: file name itself is totally arbitrary choice)
-
+```cmd
+cmd /k "structio > project_hierarchy.txt"
 ```
 
+Have fun!💻
+
+### Ignoring directories (examples)
+
+Create `.structiognore` in the directory where you're planning to run installed (activated) `structio`. Choose or combine the rules below:
+
+> **NOTE:** _Directories named `.git` are always ignored by default!_
+
+#### Dart project
+
+```text
+# Dart tooling and generated output
+.dart_tool
+build
+```
+
+Both directory names are ignored at any depth.
+
+#### Web project
+
+```text
+# Dependencies and build output
+node_modules
+dist
+coverage
+```
+
+These directories are omitted wherever they appear in the tree.
+
+#### Ignore one specific directory
+
+```text
+# Ignore generated API code, but keep other generated directories
+lib/generated
+```
+
+This ignores only `lib/generated`; a directory such as `test/generated` remains visible.
+
+#### Capabilities
+
+- Rules apply to directories, not individual files.
+- Blank lines and lines beginning with `#` are ignored.
+- **Wildcards and negation are not supported**.
+
 ---
 
-### Ignoring directories
-
-- Directories named `.git` are always omitted from the hierarchy.
-- To ignore additional directories, add a `.structiognore` file to the project root. Put one directory name or exact project-relative directory path on each line. Directory names match at any depth; paths match exactly.
-- Blank lines and lines beginning with `#` are ignored. Wildcards and negation are not supported.
-
----
-
-> Made with ♥ by [**projektorius96**](https://github.com/projektorius96)
+> Made with ♥ by [**gaucho96**](https://github.com/gaucho96)

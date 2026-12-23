@@ -1,0 +1,15 @@
+structio.dart\
+              \.gitignore
+              \.structiognore
+              \analysis_options.yaml
+             .\bin
+                  \main.dart
+              \CHANGELOG.md
+             .\lib
+                  \export.dart
+             .\lib\src
+                      \index.dart
+              \project_hierarchy.txt
+              \pubspec.lock
+              \pubspec.yaml
+              \README.md
